@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -22,9 +23,20 @@ from demand_survival.survival import (
 )
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
+BIKE_URL = "https://raw.githubusercontent.com/christophM/interpretable-ml-book/master/data/bike-sharing-daily.csv"
+TELCO_URL = "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv"
+
+
+def _ensure_datasets() -> None:
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    for fname, url in (("bike_sharing_daily.csv", BIKE_URL), ("telco_churn.csv", TELCO_URL)):
+        target = RAW_DIR / fname
+        if not target.exists():
+            urllib.request.urlretrieve(url, target)
 
 
 def main() -> None:
+    _ensure_datasets()
     # 1. Hierarchical Quantile Forecasting on UCI Bike Sharing (731 days)
     bike = pd.read_csv(RAW_DIR / "bike_sharing_daily.csv")
     exog = ["season", "yr", "mnth", "holiday", "weekday", "workingday", "weathersit", "temp", "hum", "windspeed"]
